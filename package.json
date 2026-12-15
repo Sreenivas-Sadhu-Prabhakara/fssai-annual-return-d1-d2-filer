@@ -1,0 +1,6 @@
+{
+  "name": "fssai-annual-return-d1-d2-filer",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

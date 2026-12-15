@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>FSSAI annual return (D1/D2) figure preparer · Open MSME</title>
+  <meta name="description" content="Prepare product-wise and packaging-wise quantities for the FSSAI annual return, with totals that reconcile to your entries, units never converted, and a late-fee meter that refuses to guess the rate. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="FSSAI annual return (D1/D2) figure preparer · Open MSME">
+  <meta property="og:description" content="Product-wise and packaging-wise quantities for the FSSAI annual return — reconciled to your entries, with nothing filed and nothing guessed.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">FSSAI annual return</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Food · India</div>
+        <h1>FSSAI annual return — prepare the D1/D2 figures</h1>
+        <p class="lede">Turn a year of production and sales into product-wise and packaging-wise quantities that add up to the entries behind them, then key them into FoSCoS yourself. Nothing is sent anywhere and nothing is filed by this tool.</p>
+        <div class="who">
+          <span class="pill">Licensed manufacturers &amp; importers</span>
+          <span class="pill">Milk units (Form D2)</span>
+          <span class="pill">Runs in your browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="note bad" id="top-warning">
+        <strong>Read this before you use the figures.</strong>
+        <ul>
+          <li><strong>This tool files nothing and sends nothing.</strong> It prepares figures; you key them into FoSCoS. It never shows a return as filed — you mark that yourself, after you have filed it.</li>
+          <li><strong>The figure sheet is this tool's own working layout</strong>, not Form D1 or Form D2. The prescribed layout is published with the form; check this sheet against the current form before you key anything in, and check that nothing the form asks for is missing here.</li>
+          <li><strong>No deadline and no late-fee rate is shipped with this tool.</strong> Those figures change. You enter each one from the current regulation, with its source, and confirm it — until then the late-fee meter shows no amount at all.</li>
+          <li><strong>An empty register is not a nil return.</strong> If you have recorded nothing, this tool says “no production data recorded”. Filing nil because you have not entered your figures is a false declaration.</li>
+        </ul>
+      </section>
+
+      <!-- 1 ─ licences ──────────────────────────────────────────────────────── -->
+      <section class="card" id="step-licences">
+        <h2>1 · Licences and periods</h2>
+        <p class="fine">Everything below is yours to type. This tool holds no register of licences and looks nothing up.</p>
+
+        <div class="row2">
+          <div class="field">
+            <label for="lic-pick">Licence</label>
+            <select id="lic-pick" aria-label="Choose a licence"></select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <div class="btnrow tight">
+              <button class="btn ghost" id="lic-add" type="button">Add a licence</button>
+              <button class="btn ghost del" id="lic-del" type="button">Remove this licence</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="lic-name">Name of the food business operator</label>
+            <div class="inp"><input type="text" id="lic-name" data-lic="name" autocomplete="off" placeholder="As printed on the licence"></div>
+          </div>
+          <div class="field">
+            <label for="lic-no">Licence number</label>
+            <div class="inp"><input type="text" id="lic-no" data-lic="licenceNo" autocomplete="off" inputmode="numeric" placeholder="As printed on the licence"></div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="lic-kind">Kind of business</label>
+            <div class="inp"><input type="text" id="lic-kind" data-lic="kind" autocomplete="off" placeholder="Manufacturer, importer, 100% export unit, milk unit…"></div>
+          </div>
+          <div class="field">
+            <label for="lic-form">Return this licence files</label>
+            <select id="lic-form" data-lic="form">
+              <option value="D1">Form D1 (annual)</option>
+              <option value="D2">Form D2 (half-yearly, milk &amp; milk products)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field wide">
+          <label for="lic-address">Address of the licensed premises</label>
+          <textarea id="lic-address" data-lic="address" rows="2" placeholder="As printed on the licence"></textarea>
+        </div>
+
+        <div class="field wide">
+          <label for="lic-cats">Product categories recorded on this licence <span class="hint">one per line</span></label>
+          <textarea id="lic-cats" data-lic="categoriesText" rows="4" placeholder="Copy the product categories exactly as they appear on your licence, one per line"></textarea>
+          <p class="fine" id="cats-state"></p>
+        </div>
+
+        <h2 class="sec">Periods</h2>
+        <p class="fine">A period is one return: the span the figures cover, and the date it ends. Add the ones you still have to file as well as the one you are working on.</p>
+        <div class="row3">
+          <div class="field">
+            <label for="per-label">Period</label>
+            <div class="inp"><input type="text" id="per-label" autocomplete="off" placeholder="2025-26"></div>
+          </div>
+          <div class="field">
+            <label for="per-end">Period ends on</label>
+            <div class="inp"><input type="date" id="per-end"></div>
+          </div>
+          <div class="field" id="per-half-field">
+            <label for="per-half">Half (Form D2)</label>
+            <select id="per-half">
+              <option value="1">first half</option>
+              <option value="2">second half</option>
+            </select>
+          </div>
+        </div>
+        <div class="btnrow tight"><button class="btn ghost" id="per-add" type="button">Add this period</button></div>
+        <p class="fine" id="per-add-msg"></p>
+
+        <div class="field">
+          <label for="per-pick">Period you are working on</label>
+          <select id="per-pick" aria-label="Choose a period"></select>
+        </div>
+        <div class="btnrow tight"><button class="btn ghost del" id="per-del" type="button">Remove this period</button></div>
+      </section>
+
+      <!-- 2 ─ entries ───────────────────────────────────────────────────────── -->
+      <section class="card" id="step-entries">
+        <h2>2 · What was handled in this period</h2>
+        <p class="fine">One line per product, packaging and unit. Two pack sizes of the same product are two lines — the tool adds them for the product-wise figure and keeps them apart for the packaging-wise one.</p>
+        <p class="fine warn" id="unit-note"></p>
+
+        <div class="tbl-scroll">
+          <table class="grid" id="entry-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Product</th>
+                <th scope="col">Category on the licence</th>
+                <th scope="col">Kind of packaging</th>
+                <th scope="col" class="num">Quantity</th>
+                <th scope="col">Unit</th>
+                <th scope="col"><span class="sr">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="entry-rows"></tbody>
+          </table>
+        </div>
+        <datalist id="cat-list"></datalist>
+        <div class="btnrow tight">
+          <button class="btn primary" id="entry-add" type="button">Add a line</button>
+        </div>
+
+        <h2 class="sec">Nothing handled in this period?</h2>
+        <p class="fine">A nil return is a declaration that this licence handled no product at all in the period. It is not the same as not having entered your figures, so this tool will not produce one unless you say so here, by name and date.</p>
+        <div class="nilbox" id="nil-box">
+          <label class="tick"><input type="checkbox" id="nil-declared"> <span>I declare that this licence handled <strong>no product at all</strong> in this period.</span></label>
+          <div class="row2">
+            <div class="field">
+              <label for="nil-by">Declared by</label>
+              <div class="inp"><input type="text" id="nil-by" autocomplete="off" placeholder="Your name"></div>
+            </div>
+            <div class="field">
+              <label for="nil-on">Declared on</label>
+              <div class="inp"><input type="date" id="nil-on"></div>
+            </div>
+          </div>
+          <p class="fine" id="nil-msg"></p>
+        </div>
+      </section>
+
+      <!-- 3 ─ the figures ───────────────────────────────────────────────────── -->
+      <section class="card" id="step-figures">
+        <h2>3 · The figures</h2>
+        <div class="result-primary" id="emit-state" data-status="none">
+          <div class="k" id="emit-k">Nothing recorded</div>
+          <div class="v" id="emit-v">—</div>
+          <div class="sub" id="emit-sub">—</div>
+        </div>
+        <div id="emit-reasons"></div>
+
+        <h2 class="sec">Product-wise</h2>
+        <div class="tbl-scroll">
+          <table class="grid" id="prod-table">
+            <thead><tr><th scope="col">Sl.</th><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="num">Quantity</th><th scope="col">Unit</th><th scope="col">How it was arrived at</th></tr></thead>
+            <tbody id="prod-rows"></tbody>
+          </table>
+        </div>
+
+        <h2 class="sec">Packaging-wise</h2>
+        <div class="tbl-scroll">
+          <table class="grid" id="pack-table">
+            <thead><tr><th scope="col">Sl.</th><th scope="col">Kind of packaging</th><th scope="col" class="num">Quantity</th><th scope="col">Unit</th><th scope="col">How it was arrived at</th></tr></thead>
+            <tbody id="pack-rows"></tbody>
+          </table>
+        </div>
+
+        <h2 class="sec">Reconciliation</h2>
+        <p class="fine">The entries, the product-wise lines and the packaging-wise lines are added up separately and compared exactly, per unit. If the three ever disagree, the figures are not fit to file and the tool says so.</p>
+        <div class="tbl-scroll">
+          <table class="grid" id="recon-table">
+            <thead><tr><th scope="col">Unit</th><th scope="col" class="num">From the entries</th><th scope="col" class="num">From product-wise</th><th scope="col" class="num">From packaging-wise</th><th scope="col">Agrees</th></tr></thead>
+            <tbody id="recon-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4 ─ the sheet ─────────────────────────────────────────────────────── -->
+      <section class="card" id="step-sheet">
+        <h2>4 · Figures to key into FoSCoS</h2>
+        <p class="fine warn" id="layout-notice"></p>
+        <div class="btnrow tight">
+          <button class="btn ghost" id="sheet-print" type="button">Print this sheet</button>
+        </div>
+        <div class="a4-scroll">
+          <div class="a4" id="sheet"></div>
+        </div>
+
+        <h2 class="sec">Prepared, or filed?</h2>
+        <p class="fine">This tool only ever prepares. Tick the box once you have keyed the figures into FoSCoS and the portal shows the return as filed — this records what <em>you</em> say happened, and nothing more.</p>
+        <label class="tick"><input type="checkbox" id="filed-confirmed"> <span>I keyed these figures into FoSCoS myself and the portal shows this return as filed.</span></label>
+        <div class="row2">
+          <div class="field">
+            <label for="filed-on">Filed on</label>
+            <div class="inp"><input type="date" id="filed-on"></div>
+          </div>
+          <div class="field">
+            <label for="filed-ref">FoSCoS acknowledgement reference</label>
+            <div class="inp"><input type="text" id="filed-ref" autocomplete="off" placeholder="As shown on the portal"></div>
+          </div>
+        </div>
+        <p class="fine" id="filed-msg"></p>
+      </section>
+
+      <!-- 5 ─ late fee ──────────────────────────────────────────────────────── -->
+      <section class="card" id="step-fee">
+        <h2>5 · Late-fee meter <span class="chip bad">DRAFT</span></h2>
+        <p class="fine warn">This panel computes money. It stays blocked, showing no amount at all, until every figure it uses carries a source, an effective date and your confirmation against the current regulation — and even then it is a draft working, not a demand.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="fee-asof">As of</label>
+            <div class="inp"><input type="date" id="fee-asof"></div>
+          </div>
+          <div class="field">
+            <label>Due date for this period</label>
+            <div class="inp readonly"><span id="fee-due">—</span></div>
+          </div>
+        </div>
+        <div class="result-primary small" id="fee-state" data-status="blocked">
+          <div class="k" id="fee-k">Blocked</div>
+          <div class="v" id="fee-v">—</div>
+          <div class="sub" id="fee-sub">—</div>
+        </div>
+        <div id="fee-detail"></div>
+      </section>
+
+      <!-- 6 ─ watchdog ──────────────────────────────────────────────────────── -->
+      <section class="card" id="step-watch">
+        <h2>6 · Deadline watchdog</h2>
+        <p class="fine">Every period of every licence you have entered. A due date appears only once the due-date parameter for that return is confirmed — a blank here means “not known”, never “not due”.</p>
+        <div class="tbl-scroll">
+          <table class="grid" id="watch-table">
+            <thead><tr><th scope="col">Licence</th><th scope="col">Return</th><th scope="col">Period</th><th scope="col">Due</th><th scope="col">Standing</th><th scope="col">Data</th><th scope="col">Filed</th></tr></thead>
+            <tbody id="watch-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7 ─ parameters ────────────────────────────────────────────────────── -->
+      <section class="card" id="step-params">
+        <h2>7 · Parameters — the figures this tool will not guess</h2>
+        <p class="fine" id="param-note"></p>
+        <div id="param-list"></div>
+      </section>
+
+      <!-- 8 ─ your data ─────────────────────────────────────────────────────── -->
+      <section class="card" id="step-data">
+        <h2>8 · Your data</h2>
+        <p class="fine">Everything you type is saved in this browser only — not on a server, not in any other browser, and not on your other devices. Clearing site data clears it. Keep a copy.</p>
+        <div class="btnrow tight">
+          <button class="btn ghost" id="data-export" type="button">Export a copy (JSON)</button>
+          <label class="btn ghost filelabel" for="data-import">Import a copy<input type="file" id="data-import" accept="application/json,.json" hidden></label>
+          <button class="btn ghost del" id="data-reset" type="button">Erase everything</button>
+        </div>
+        <p class="fine" id="data-msg"></p>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>The <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong>, made under the <strong>Food Safety and Standards Act, 2006</strong>, require a licensed food business to file an annual return — <strong>Form D1</strong> — declaring what it handled, product-wise and packaging-wise. Units handling milk and milk products file <strong>Form D2</strong> half-yearly instead. Returns are filed on <strong>FoSCoS</strong>, the FSSAI portal.</p>
+        <p>This tool does the arithmetic and the checking. You record what you handled, line by line; it produces the product-wise and packaging-wise quantities, shows what each figure is made of, and proves the two views add up to the same entries. Then you key the figures into FoSCoS. It is a worksheet, not a filing channel.</p>
+
+        <h3>Quantities are added, never converted</h3>
+        <p>Each line carries its own unit, and the unit stays with the figure everywhere it appears. Kilograms, tonnes, litres and counts are kept strictly apart: mass and volume cannot be related without a density you would have to declare, and even kilograms to tonnes is a conversion this tool refuses to make for you, because the unit the return is filed in is your declaration. If one product has entries in two units, the tool <strong>refuses that product's total</strong> and tells you which entries disagree. It never quietly picks one.</p>
+        <p>Quantities are held as whole numbers of the smallest unit the measure allows — thousandths of a kilogram or litre, whole counts — and money as paise. No figure in this tool is a binary floating-point number, so totals do not drift and the same entries always produce the same totals.</p>
+
+        <h3>Three states, and only one of them files</h3>
+        <p>A period is in exactly one of three states. <strong>Nothing recorded</strong>: no entries and no declaration — the tool reports “no production data recorded” and will not produce a return of any kind. <strong>Nil declared</strong>: you have affirmed, by name and date, that the licence handled nothing at all — only then is a nil return produced, and it is described as your declaration. <strong>Figures recorded</strong>: there are entries, and the tool prepares them. The distinction is the point of the tool. A nil return is a statement to a regulator that you handled nothing; filing it because you have not got round to entering your figures is a false declaration, so an empty worksheet cannot produce one.</p>
+
+        <h3>What blocks a sheet, and what is only flagged</h3>
+        <p>A missing quantity, a missing packaging type, a missing product name, an unrecognised unit, two units for one product, or totals that fail to reconcile all <strong>block</strong> the figures: nothing is offered for filing until they are cleared. A product whose category is not among the categories recorded for your licence is <strong>flagged and kept</strong> — it stays in the totals, and it is marked on the sheet, because dropping it would quietly understate your return. A quantity entered as zero is flagged too: zero is a declaration, and worth a second look in case it was meant to be blank.</p>
+
+        <h3>The late fee is left blank on purpose</h3>
+        <p>The filing date, the per-day late fee and whether that fee is capped are all figures that have been amended, and the catalog entry this tool was built from is not a source for any of them. None of them ships with the tool — not even as a suggestion, because a suggested figure in a money field is the one that gets used. You read each from the current regulation, record where you read it and the date it took effect, and tick the confirmation. Until then the meter shows no amount at all, and the sheet carries no fee. When it does show one, it shows the whole working: days counted, the rate, the cap if there is one, and the sources you recorded.</p>
+
+        <h3>Licence tiers are another tool's job</h3>
+        <p>Which licence tier a business needs — Basic Registration, a State Licence or a Central Licence — and what must be displayed at the premises are handled by a sibling tool, the <a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-licence-tier-display-kit/">FSSAI licence tier &amp; display kit</a>. This tool takes your licence as given and deals only with the return.</p>
+
+        <details class="assumptions">
+          <summary>Conventions this tool uses</summary>
+          <p><strong>The due date</strong> for a period is the first occurrence of the due month-day on or after the day the period ends. A period ending 31 March with a due month-day of 31 May is due on 31 May of the same year; a period ending 30 June is due on 31 May of the next. The month-day itself is yours to enter.</p>
+          <p><strong>Days late</strong> are whole days from the due date to the “as of” date. Whether day one is the due date itself or the day after is a parameter, because one day of fee turns on it, and this tool will not decide it for you.</p>
+          <p><strong>Products</strong> are grouped by name, ignoring case and extra spaces, and by the category you put against them. The same product name recorded under two categories stays as two lines rather than being merged, so the difference is visible.</p>
+          <p><strong>Packaging-wise totals</strong> are grouped by packaging and unit together. One packaging name used for both a kilogram product and a litre product gives two lines, never one meaningless sum.</p>
+          <p><strong>Rounding</strong>: there is none. Quantities are stored and added at the precision you enter them — three decimal places for kilograms and litres, whole numbers for counts. A figure with more decimal places than its unit allows is rejected, not rounded.</p>
+          <p><strong>Nothing leaves the browser.</strong> There is no server, no account and no network call in this tool. Your figures, your licence details and your parameters are in this browser's local storage, readable by anyone who can use this browser profile on this computer.</p>
+        </details>
+
+        <div class="note">A worksheet for preparing your own figures — not legal advice, not a filing, and not proof of compliance. Check the sheet against the current form, and the parameters against the current regulation, before you file.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/annual.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
