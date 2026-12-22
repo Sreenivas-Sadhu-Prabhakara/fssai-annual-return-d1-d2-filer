@@ -143,7 +143,7 @@
         <p class="fine">One line per product, packaging and unit. Two pack sizes of the same product are two lines — the tool adds them for the product-wise figure and keeps them apart for the packaging-wise one.</p>
         <p class="fine warn" id="unit-note"></p>
 
-        <div class="tbl-scroll">
+        <div tabindex="0" class="tbl-scroll">
           <table class="grid" id="entry-table">
             <thead>
               <tr>
@@ -193,7 +193,7 @@
         <div id="emit-reasons"></div>
 
         <h2 class="sec">Product-wise</h2>
-        <div class="tbl-scroll">
+        <div tabindex="0" class="tbl-scroll">
           <table class="grid" id="prod-table">
             <thead><tr><th scope="col">Sl.</th><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="num">Quantity</th><th scope="col">Unit</th><th scope="col">How it was arrived at</th></tr></thead>
             <tbody id="prod-rows"></tbody>
@@ -201,7 +201,7 @@
         </div>
 
         <h2 class="sec">Packaging-wise</h2>
-        <div class="tbl-scroll">
+        <div tabindex="0" class="tbl-scroll">
           <table class="grid" id="pack-table">
             <thead><tr><th scope="col">Sl.</th><th scope="col">Kind of packaging</th><th scope="col" class="num">Quantity</th><th scope="col">Unit</th><th scope="col">How it was arrived at</th></tr></thead>
             <tbody id="pack-rows"></tbody>
@@ -210,7 +210,7 @@
 
         <h2 class="sec">Reconciliation</h2>
         <p class="fine">The entries, the product-wise lines and the packaging-wise lines are added up separately and compared exactly, per unit. If the three ever disagree, the figures are not fit to file and the tool says so.</p>
-        <div class="tbl-scroll">
+        <div tabindex="0" class="tbl-scroll">
           <table class="grid" id="recon-table">
             <thead><tr><th scope="col">Unit</th><th scope="col" class="num">From the entries</th><th scope="col" class="num">From product-wise</th><th scope="col" class="num">From packaging-wise</th><th scope="col">Agrees</th></tr></thead>
             <tbody id="recon-rows"></tbody>
@@ -225,7 +225,7 @@
         <div class="btnrow tight">
           <button class="btn ghost" id="sheet-print" type="button">Print this sheet</button>
         </div>
-        <div class="a4-scroll">
+        <div tabindex="0" class="a4-scroll">
           <div class="a4" id="sheet"></div>
         </div>
 
@@ -271,7 +271,7 @@
       <section class="card" id="step-watch">
         <h2>6 · Deadline watchdog</h2>
         <p class="fine">Every period of every licence you have entered. A due date appears only once the due-date parameter for that return is confirmed — a blank here means “not known”, never “not due”.</p>
-        <div class="tbl-scroll">
+        <div tabindex="0" class="tbl-scroll">
           <table class="grid" id="watch-table">
             <thead><tr><th scope="col">Licence</th><th scope="col">Return</th><th scope="col">Period</th><th scope="col">Due</th><th scope="col">Standing</th><th scope="col">Data</th><th scope="col">Filed</th></tr></thead>
             <tbody id="watch-rows"></tbody>
