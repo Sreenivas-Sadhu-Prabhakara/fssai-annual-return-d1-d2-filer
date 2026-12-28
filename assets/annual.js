@@ -16,9 +16,8 @@
 (function (root) {
   "use strict";
 
-  var UNITS = (typeof module === "object" && module.exports)
-    ? require("./rules.js").UNITS
-    : (root.Rules ? root.Rules.UNITS : []);
+  var RULES = (typeof module === "object" && module.exports) ? require("./rules.js") : (root.Rules || {});
+  var UNITS = RULES.UNITS || [];
 
   function unitById(id) {
     for (var i = 0; i < UNITS.length; i++) if (UNITS[i].id === id) return UNITS[i];
@@ -367,6 +366,11 @@
         reasons.push("Every entry in this period is excluded by a problem below, so there are no figures to put on a return.");
       }
     }
+    if (halfYearAfterD2(period)) {
+      reasons.push("This half-year period, ending " + period.endISO + ", was set up for Form D2. Form D2 applies only to periods " +
+        "that ended on or before " + RULES.D2_ENDED.lastPeriodEnd + "; since 2020-21 the year is filed as one annual Form D1. " +
+        "Record these figures in a full-year period ending 31 March instead. Nothing here was moved for you.");
+    }
     report.blocking.forEach(function (d) { reasons.push(d.message); });
     return { ok: reasons.length === 0 && kind !== null, kind: kind, reasons: reasons };
   }
@@ -424,6 +428,40 @@
 
   /* ---- deadline watchdog across every licence held ------------------------------------ */
 
+  /* ---- which return, and what a missed one does ------------------------------------------ */
+
+  function endedBy(endISO, lastISO) { return dayOf(endISO) != null && dayDiff(endISO, lastISO) >= 0; }
+
+  /* The return a period is filed on, by the date it ends. A Form D2 licence keeps Form D2 for
+     periods that ended on or before the last D2 period, so old records keep their old rule;
+     every later period is a Form D1 period. */
+  function formForPeriod(licForm, period) {
+    var half = period && (period.half === 1 || period.half === 2);
+    if ((licForm === "D2" || half) && endedBy(period && period.endISO, RULES.D2_ENDED.lastPeriodEnd)) return "D2";
+    return "D1";
+  }
+
+  /* A half-year period that ends after Form D2 stopped: there is no return for it on its own. */
+  function halfYearAfterD2(period) {
+    return !!period && (period.half === 1 || period.half === 2) && dayOf(period.endISO) != null &&
+      !endedBy(period.endISO, RULES.D2_ENDED.lastPeriodEnd);
+  }
+
+  /* Whether a return still not filed has suspended the licence, picked by its due date. */
+  function suspension(dueISO, asOfISO, filed) {
+    var late = dayOf(dueISO) != null && dayOf(asOfISO) != null && dayDiff(dueISO, asOfISO) > 0;
+    if (!late || filed) return { applies: false };
+    if (dayDiff(RULES.SUSPENSION.from, dueISO) >= 0) {
+      return { applies: true, text: RULES.SUSPENSION.text, source: RULES.SUSPENSION.source, from: RULES.SUSPENSION.from };
+    }
+    return {
+      applies: false, olderRule: true,
+      text: "This return fell due on " + dueISO + ", before " + RULES.SUSPENSION.from + ", when a missed return carried a late fee and " +
+        "did not by itself suspend the licence. It is still unfiled: check on FoSCoS whether the licence now shows as suspended.",
+      source: RULES.SUSPENSION.source
+    };
+  }
+
   function dueParamIdFor(form, half) {
     if (form === "D2") return half === 2 ? "d2_due_h2" : "d2_due_h1";
     return "d1_due";
@@ -435,23 +473,27 @@
     var rows = [];
     (licences || []).forEach(function (lic) {
       (lic.periods || []).forEach(function (per) {
-        var pid = dueParamIdFor(lic.form, per.half);
+        var form = formForPeriod(lic.form, per);
+        var pid = dueParamIdFor(form, per.half);
         var p = byId[pid];
         var due = (p && isConfirmed(p)) ? dueDateFor(per.endISO, p.value) : null;
         var rep = aggregate(per, lic.categories);
         var emit = canEmit(rep, per);
         var days = due ? dayDiff(asOfISO, due) : null;
+        var filed = !!(per.filed && per.filed.confirmed === true);
         rows.push({
-          licenceId: lic.id, licenceNo: lic.licenceNo, name: lic.name, form: lic.form,
+          licenceId: lic.id, licenceNo: lic.licenceNo, name: lic.name, form: form, savedForm: lic.form,
+          formNote: lic.form === "D2" && form === "D1" ? "Saved as Form D2; Form D2 ended with 2019-20, so this period is a Form D1 return." : null,
+          suspension: due ? suspension(due, asOfISO, filed) : { applies: false },
           periodId: per.id, periodLabel: per.label, half: per.half || null,
           endISO: per.endISO, dueISO: due, dueParamId: pid,
           dueUnknown: due == null,
           dueUnknownReason: due == null
-            ? ((p && isConfirmed(p)) ? "The period end date for this return is not a date this tool can read." : "The due date for " + (lic.form === "D2" ? "Form D2" : "Form D1") + " is not confirmed yet.")
+            ? ((p && isConfirmed(p)) ? "The period end date for this return is not a date this tool can read." : "The due date for " + (form === "D2" ? "Form D2" : "Form D1") + " is not confirmed yet.")
             : null,
           daysToGo: days, overdue: days != null && days < 0,
           dataState: rep.state, canEmit: emit.ok, emitReasons: emit.reasons,
-          filed: !!(per.filed && per.filed.confirmed === true),
+          filed: filed,
           filedOn: per.filed && per.filed.onISO ? per.filed.onISO : null,
           filedRef: per.filed && per.filed.reference ? per.filed.reference : null,
           blockingCount: rep.blocking.length, warningCount: rep.warnings.length
@@ -469,7 +511,8 @@
     parseMonthDay: parseMonthDay, dueDateFor: dueDateFor,
     paramValueErrors: paramValueErrors, confirmErrors: confirmErrors, isConfirmed: isConfirmed, paramMinor: paramMinor,
     periodState: periodState, aggregate: aggregate, canEmit: canEmit,
-    lateFee: lateFee, dueParamIdFor: dueParamIdFor, watchdog: watchdog
+    lateFee: lateFee, dueParamIdFor: dueParamIdFor, watchdog: watchdog,
+    formForPeriod: formForPeriod, halfYearAfterD2: halfYearAfterD2, suspension: suspension
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Annual = api;

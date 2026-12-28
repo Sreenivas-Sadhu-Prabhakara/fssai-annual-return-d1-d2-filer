@@ -87,10 +87,16 @@
       var el = document.querySelector('[data-lic="' + f + '"]');
       if (el && el.value !== (l[f] || "")) el.value = l[f] || "";
     });
-    $("per-half-field").style.display = l.form === "D2" ? "" : "none";
+    var d2 = l.form === "D2";
+    $("per-half-field").style.display = d2 ? "" : "none";
+    // A licence saved as Form D2: say since when that is out of date, and offer the switch.
+    $("lic-form-note").hidden = !d2;
+    $("lic-form-text").textContent = d2 ? R.D2_ENDED.text + " Out of date since " + R.D2_ENDED.from +
+      " for this licence. Switching keeps every period and figure; periods that ended by " + R.D2_ENDED.lastPeriodEnd +
+      " stay Form D2. Source: " + R.D2_ENDED.source : "";
     $("per-pick").innerHTML = l.periods.length
       ? l.periods.map(function (p) {
-        var label = (p.label || "(unlabelled)") + " · ends " + (p.endISO || "?") + (l.form === "D2" && p.half ? " · half " + p.half : "");
+        var label = (p.label || "(unlabelled)") + " · ends " + (p.endISO || "?") + (p.half ? " · half " + p.half : "") + " · " + A.formForPeriod(l.form, p);
         return '<option value="' + esc(p.id) + '"' + (p.id === l.activePeriod ? " selected" : "") + ">" + esc(label) + "</option>";
       }).join("")
       : '<option value="">— no period added yet —</option>';
@@ -101,15 +107,19 @@
   function addPeriod() {
     var l = lic();
     var label = $("per-label").value.trim(), end = $("per-end").value.trim();
-    var half = l.form === "D2" ? parseInt($("per-half").value, 10) : null;
     if (!label) { note("per-add-msg", "Give the period a name, such as 2025-26.", "bad"); return; }
     if (A.dayOf(end) == null) { note("per-add-msg", "Enter the date the period ends, as a real date.", "bad"); return; }
-    if (l.form === "D2" && half !== 1 && half !== 2) { note("per-add-msg", "Choose which half of the year this return covers.", "bad"); return; }
+    // Form D2 only for a period that ended by the last D2 period; a later one is annual.
+    var oldD2 = A.formForPeriod(l.form, { endISO: end }) === "D2";
+    var half = oldD2 ? parseInt($("per-half").value, 10) : null;
+    if (oldD2 && half !== 1 && half !== 2) { note("per-add-msg", "Choose which half of the year this return covers.", "bad"); return; }
     var p = { id: uid("p"), label: label, endISO: end, half: half, entries: [], nil: null, filed: null };
     l.periods.push(p);
     l.activePeriod = p.id;
     $("per-label").value = ""; $("per-end").value = "";
-    note("per-add-msg", "Added “" + label + "”.", "ok");
+    note("per-add-msg", l.form === "D2" && !oldD2
+      ? "Added “" + label + "” as an annual Form D1 period: Form D2 applies only to periods that ended by " + R.D2_ENDED.lastPeriodEnd + "."
+      : "Added “" + label + "”.", l.form === "D2" && !oldD2 ? "warn" : "ok");
     save(); render();
   }
 
@@ -248,7 +258,7 @@
   /* ---- 4 · the figure sheet ----------------------------------------------------------- */
 
   function dueFor(l, p) {
-    var by = paramsById(), id = A.dueParamIdFor(l.form, p && p.half);
+    var by = paramsById(), id = A.dueParamIdFor(A.formForPeriod(l.form, p), p && p.half);
     var prm = by[id];
     return (prm && A.isConfirmed(prm) && p) ? A.dueDateFor(p.endISO, prm.value) : null;
   }
@@ -264,10 +274,11 @@
         "<ol>" + emit.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ol>";
       return;
     }
+    var form = A.formForPeriod(l.form, p);
     var hdr = {
       fbo_name: l.name, licence_no: l.licenceNo, address: l.address, kind: l.kind,
-      form: R.FORMS[l.form] ? R.FORMS[l.form].label : l.form,
-      period: (p.label || "") + (p.endISO ? " (ends " + p.endISO + ")" : "") + (l.form === "D2" && p.half ? ", half " + p.half : ""),
+      form: R.FORMS[form].label,
+      period: (p.label || "") + (p.endISO ? " (ends " + p.endISO + ")" : "") + (form === "D2" && p.half ? ", half " + p.half : ""),
       prepared_on: todayISO()
     };
     var due = dueFor(l, p);
@@ -324,7 +335,7 @@
     var l = lic(), p = per(), by = paramsById();
     $("fee-asof").value = S.feeAsOf;
     var due = p ? dueFor(l, p) : null;
-    var dueId = A.dueParamIdFor(l.form, p && p.half);
+    var dueId = A.dueParamIdFor(A.formForPeriod(l.form, p), p && p.half);
     $("fee-due").textContent = due ? due : (p ? "not known — confirm “" + by[dueId].label + "” in section 7" : "no period selected");
     if (!p) { setState("fee-state", "none", "No period", "—", "Add a period first."); $("fee-detail").innerHTML = ""; return; }
 
@@ -352,6 +363,11 @@
         r.sources.map(function (s) { return "<tr><td>" + esc(s.label) + "</td><td>" + esc(s.source) + "</td><td>" + esc("effective " + s.effectiveDate) + "</td></tr>"; }).join("") +
         "</tbody></table><p class=\"fine warn\">A draft working from the figures you confirmed, not a demand and not an assessment. Only the licensing authority can say what is payable.</p>";
     }
+    var su = due ? A.suspension(due, S.feeAsOf, !!(p.filed && p.filed.confirmed === true)) : { applies: false };
+    if (su.text) {
+      html = '<p class="fine ' + (su.applies ? "bad" : "warn") + '"><strong>' + (su.applies ? "The licence is deemed suspended. " : "Check the licence status. ") +
+        "</strong>" + esc(su.text) + (su.applies ? " Paying a late fee alone does not lift it." : "") + " Source: " + esc(su.source) + "</p>" + html;
+    }
     $("fee-detail").innerHTML = html;
   }
 
@@ -367,12 +383,14 @@
       var standing = w.dueUnknown ? '<span class="chip warn">due date not known</span>'
         : w.overdue ? '<span class="chip bad">' + (-w.daysToGo) + " day(s) overdue</span>"
           : '<span class="chip ok">' + w.daysToGo + " day(s) to go</span>";
+      if (w.suspension.applies) standing += ' <span class="chip bad">licence deemed suspended until filed</span>';
+      else if (w.suspension.olderRule) standing += ' <span class="chip warn">check licence status on FoSCoS</span>';
       var data = w.dataState === A.NOT_ENTERED ? '<span class="chip warn">nothing recorded</span>'
         : w.dataState === A.DECLARED_NIL ? '<span class="chip">nil declared</span>'
           : w.canEmit ? '<span class="chip ok">' + w.blockingCount + " blocking</span>"
-            : '<span class="chip bad">' + w.blockingCount + " blocking</span>";
+            : '<span class="chip bad">' + w.emitReasons.length + " to clear</span>";
       return "<tr" + (w.overdue && !w.filed ? ' class="flagged"' : "") + "><td>" + esc(w.name || "(unnamed)") + (w.licenceNo ? "<br><small>" + esc(w.licenceNo) + "</small>" : "") +
-        "</td><td>" + esc(w.form) + "</td><td>" + esc(w.periodLabel || "(unlabelled)") + "<br><small>ends " + esc(w.endISO) + "</small>" +
+        "</td><td>" + esc(w.form) + (w.formNote ? "<br><small>" + esc(w.formNote) + "</small>" : "") + "</td><td>" + esc(w.periodLabel || "(unlabelled)") + "<br><small>ends " + esc(w.endISO) + "</small>" +
         "</td><td>" + (w.dueISO ? esc(w.dueISO) : '<span class="empty">—</span>') + "</td><td>" + standing + "</td><td>" + data +
         "</td><td>" + (w.filed ? '<span class="chip ok">you marked it filed ' + esc(w.filedOn || "") + "</span>" : '<span class="chip warn">not filed</span>') + "</td></tr>";
     }).join("") : '<tr><td colspan="7" class="empty">No periods on any licence yet.</td></tr>';
@@ -449,7 +467,13 @@
 
   /* ---- render + wiring ----------------------------------------------------------------------- */
 
-  function render() { renderLicences(); renderEntries(); renderDerived(); renderParams(); }
+  function render() { renderRules(); renderLicences(); renderEntries(); renderDerived(); renderParams(); }
+
+  function renderRules() {
+    $("who-files-text").textContent = R.WHO_FILES.text;
+    $("who-files-src").textContent = "Sources: " + R.WHO_FILES.sources.join("; ") + ".";
+    $("suspension-text").textContent = "From " + R.SUSPENSION.from + ": " + R.SUSPENSION.text + " Source: " + R.SUSPENSION.source + ".";
+  }
   function renderDerived() { renderCats(); renderFigures(); renderSheet(); renderFee(); renderWatch(); }
 
   function wire() {
@@ -467,6 +491,10 @@
         save();
         if (el.getAttribute("data-lic") === "form") render(); else { renderLicences(); renderDerived(); }
       });
+    });
+    $("lic-form-d1").addEventListener("click", function () {
+      lic().form = "D1"; save(); render();
+      note("per-add-msg", "This licence now files Form D1. No period or figure was changed; any period that ended by " + R.D2_ENDED.lastPeriodEnd + " is still shown as Form D2.", "ok");
     });
     $("per-add").addEventListener("click", addPeriod);
     $("per-pick").addEventListener("change", function () { lic().activePeriod = this.value || null; save(); render(); });

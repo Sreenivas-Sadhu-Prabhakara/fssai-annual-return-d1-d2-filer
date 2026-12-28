@@ -347,30 +347,94 @@ test("the watchdog covers every licence and period, and never marks anything fil
   const licences = [
     { id: "l1", licenceNo: "1234", name: "A Foods", form: "D1", categories: CATS, periods: [period([entry({ id: "a" })])] },
     {
+      // A milk unit saved as Form D2 by the earlier version of this tool.
       id: "l2", licenceNo: "5678", name: "B Dairy", form: "D2", categories: CATS, periods: [
+        { id: "o1", label: "2019-20 H1", half: 1, endISO: "2019-09-30", entries: [] },
+        { id: "o2", label: "2019-20 H2", half: 2, endISO: "2020-03-31", entries: [], filed: { confirmed: true, onISO: "2020-04-20", reference: "ACK-0" } },
         { id: "h1", label: "H1", half: 1, endISO: "2025-09-30", entries: [] },
         { id: "h2", label: "H2", half: 2, endISO: "2026-03-31", entries: [entry({ id: "b", unit: "l", qty: "10" })], filed: { confirmed: true, onISO: "2026-06-01", reference: "ACK-1" } }
       ]
     }
   ];
   const byId = confirmedParams({
-    d2_due_h1: { value: "11-30", source: "test fixture", effectiveDate: "2026-01-01", confirmed: true }
+    d2_due_h1: { value: "10-31", source: "test fixture", effectiveDate: "2019-01-01", confirmed: true }
   });
   const rows = A.watchdog(licences, byId, "2026-06-10");
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 5);
   assert.equal(rows[0].dueISO, "2026-05-31");
   assert.equal(rows[0].overdue, true);
   assert.equal(rows[0].daysToGo, -10);
   assert.equal(rows[0].filed, false, "nothing is filed unless the operator says so");
-  assert.equal(rows[1].dueISO, "2025-11-30");
-  assert.equal(rows[1].dataState, A.NOT_ENTERED);
-  assert.equal(rows[1].canEmit, false);
+  // Periods that ended by 31 March 2020 keep Form D2 and its own due dates.
+  assert.equal(rows[1].form, "D2");
+  assert.equal(rows[1].dueISO, "2019-10-31");
+  assert.equal(rows[2].form, "D2");
   assert.equal(rows[2].dueUnknown, true, "Form D2 second-half due date was never confirmed");
-  assert.match(rows[2].dueUnknownReason, /not confirmed/);
-  assert.equal(rows[2].filed, true);
-  assert.equal(rows[2].filedRef, "ACK-1");
+  assert.match(rows[2].dueUnknownReason, /Form D2 is not confirmed/);
+  assert.equal(rows[2].filedRef, "ACK-0");
+  // Later periods are Form D1 periods, due on the D1 date, and say why.
+  assert.equal(rows[3].form, "D1");
+  assert.equal(rows[3].savedForm, "D2");
+  assert.match(rows[3].formNote, /Form D2 ended/);
+  assert.equal(rows[3].dueISO, "2026-05-31");
+  assert.equal(rows[3].canEmit, false);
+  assert.equal(rows[4].form, "D1");
+  assert.equal(rows[4].dueISO, "2026-05-31");
+  assert.equal(rows[4].filed, true);
+  assert.equal(rows[4].filedRef, "ACK-1");
+  assert.equal(rows[4].canEmit, false, "a half-year after Form D2 ended is not a return of its own");
   assert.equal(A.dueParamIdFor("D2", 2), "d2_due_h2");
   assert.equal(A.dueParamIdFor("D1"), "d1_due");
+});
+
+test("Form D2 is picked by the period end: 31 March 2020 is the last D2 period, 1 April 2020 starts Form D1", () => {
+  assert.equal(R.D2_ENDED.lastPeriodEnd, "2020-03-31");
+  assert.match(R.D2_ENDED.source, /^https:\/\/fssai\.gov\.in\//);
+  assert.equal(A.formForPeriod("D2", { endISO: "2020-03-31", half: 2 }), "D2");
+  assert.equal(A.formForPeriod("D2", { endISO: "2020-04-01", half: 1 }), "D1");
+  assert.equal(A.formForPeriod("D2", { endISO: "2021-03-31" }), "D1");
+  assert.equal(A.formForPeriod("D1", { endISO: "2020-03-31" }), "D1", "a D1 licence stays D1");
+  // After the owner switches a D2 licence to D1, its old half-year periods keep Form D2.
+  assert.equal(A.formForPeriod("D1", { endISO: "2019-09-30", half: 1 }), "D2");
+  assert.equal(A.formForPeriod("D2", { endISO: "not a date", half: 1 }), "D1");
+  assert.equal(A.halfYearAfterD2({ endISO: "2020-03-31", half: 2 }), false);
+  assert.equal(A.halfYearAfterD2({ endISO: "2020-09-30", half: 1 }), true);
+  assert.equal(A.halfYearAfterD2({ endISO: "2026-03-31" }), false);
+});
+
+test("a half-year period after Form D2 ended is refused a sheet, its figures kept", () => {
+  const p = period([entry({ id: "a" })], { endISO: "2025-09-30", half: 1 });
+  const rep = A.aggregate(p, CATS);
+  const r = A.canEmit(rep, p);
+  assert.equal(r.ok, false);
+  assert.ok(r.reasons.some((x) => /Form D2 applies only to periods that ended on or before 2020-03-31/.test(x)));
+  assert.equal(rep.byProduct[0].totalMinor, 100000, "the figures are still there, unchanged");
+  const old = period([entry({ id: "a" })], { endISO: "2020-03-31", half: 2 });
+  assert.equal(A.canEmit(A.aggregate(old, CATS), old).ok, true, "a 2019-20 Form D2 period still prepares");
+});
+
+test("a missed return suspends the licence from a due date of 10 March 2026, not before", () => {
+  assert.equal(R.SUSPENSION.from, "2026-03-10");
+  const before = A.suspension("2026-03-09", "2026-12-28", false);
+  assert.equal(before.applies, false);
+  assert.equal(before.olderRule, true);
+  assert.match(before.text, /check on FoSCoS/);
+  const first = A.suspension("2026-03-10", "2026-03-11", false);
+  assert.equal(first.applies, true);
+  assert.match(first.text, /deemed suspended/);
+  assert.equal(A.suspension("2026-05-31", "2026-05-31", false).applies, false, "the due date itself is in time");
+  assert.equal(A.suspension("2026-05-31", "2026-06-01", false).applies, true);
+  assert.equal(A.suspension("2026-05-31", "2026-06-01", true).applies, false, "a return the operator filed suspends nothing");
+  assert.equal(A.suspension("2026-05-31", "2026-06-01", true).text, undefined);
+  const rows = A.watchdog([{ id: "l", form: "D1", categories: CATS, periods: [period([entry({ id: "a" })])] }], confirmedParams(), "2026-06-01");
+  assert.equal(rows[0].suspension.applies, true);
+});
+
+test("who must file is stated, with a source, and a restaurant is told it does not", () => {
+  assert.match(R.WHO_FILES.text, /manufacture or process, repack, relabel, import/);
+  assert.match(R.WHO_FILES.text, /Not required: restaurants/);
+  assert.ok(R.WHO_FILES.sources.length >= 1 && R.WHO_FILES.sources.every((s) => /^https:\/\//.test(s)));
+  assert.match(R.FORMS.D2.label, /up to 31 March 2020 only/);
 });
 
 /* ----------------------------------------------------------- guards on the shipped data */

@@ -27,7 +27,7 @@ input[aria-invalid="true"] { border-color:var(--bad); }
 .chip.warn { color:var(--warn); border-color:color-mix(in srgb,var(--warn) 45%,var(--line)); }
 
 /* data tables */
-.tbl-scroll { overflow-x:auto; }
+.tbl-scroll { overflow-x:auto; position:relative; } /* relative: keeps an absolute .sr label inside the scroll box */
 table.grid { width:100%; border-collapse:collapse; font-size:.86rem; }
 table.grid th, table.grid td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; }
 table.grid thead th { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); font-weight:600; white-space:nowrap; }
@@ -41,7 +41,7 @@ table.grid .empty { color:var(--ink-3); font-style:italic; }
 
 /* nil declaration */
 .nilbox { border:1px solid var(--line); border-radius:var(--radius); padding:16px; background:var(--surface-2); }
-.nilbox.off { opacity:.55; }
+.nilbox.off > :not(.fine) { opacity:.55; } /* the message stays readable */
 .tick { display:flex; align-items:flex-start; gap:9px; font-size:.88rem; color:var(--ink-2); cursor:pointer; margin:4px 0 10px; }
 .tick input { width:17px; height:17px; margin-top:2px; accent-color:var(--tool); flex:none; }
 .tick input:disabled { cursor:not-allowed; }
@@ -64,11 +64,11 @@ table.grid .empty { color:var(--ink-3); font-style:italic; }
 .param-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
 .param-head h3 { margin:0; font-size:.98rem; }
 .param-head .chip { margin-left:auto; }
-.param .confirm-hint { color:var(--warn); font-size:.8rem; margin:6px 0 0; }
-.param.off { opacity:.6; }
+.param .confirm-hint { color:var(--ink-2); border-left:3px solid var(--warn); padding-left:9px; font-size:.8rem; margin:6px 0 0; }
+.param.off { border-style:dashed; } /* not dimmed with opacity: the text must stay readable */
 
 /* the figure sheet */
-.a4-scroll { overflow-x:auto; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+.a4-scroll { position:relative; overflow-x:auto; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
 .a4 { width:210mm; min-height:160mm; margin:0 auto; background:#fff; color:#17161a; padding:14mm; box-shadow:0 2px 12px rgba(0,0,0,.18); }
 .a4 h3 { margin:0 0 6px; font-size:15pt; color:#17161a; }
 .a4 .stamp { font-family:var(--mono); font-size:8.5pt; font-weight:700; letter-spacing:.03em; color:#b91c1c; border:2px solid #b91c1c; padding:6px 9px; margin:0 0 12px; }
@@ -77,7 +77,7 @@ table.grid .empty { color:var(--ink-3); font-style:italic; }
 .a4 thead th { background:#f3f2ee; color:#45434d; font-weight:600; }
 .a4 th.hdr { width:38%; background:#f3f2ee; color:#45434d; font-weight:600; }
 .a4 td.num { text-align:right; font-family:var(--mono); white-space:nowrap; }
-.a4 .blank { color:#8d8a95; font-style:italic; }
+.a4 .blank { color:#5f5c69; font-style:italic; }
 .a4 .flag { color:#b45309; font-size:8.5pt; }
 .a4 h4 { margin:14px 0 6px; font-size:10.5pt; color:#45434d; }
 .a4 ol.notes { font-size:8.5pt; color:#45434d; margin:10px 0 0; padding-left:16px; }
@@ -95,3 +95,4 @@ table.grid .empty { color:var(--ink-3); font-style:italic; }
   body[data-print] .a4 table { break-inside:auto; }
   body[data-print] .a4 tr { break-inside:avoid; }
 }
+.note, .fine { overflow-wrap:anywhere; } /* source URLs must wrap on a phone */

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
-  <title>FSSAI annual return (D1/D2) figure preparer · Open MSME</title>
+  <title>FSSAI annual return (Form D1) figure preparer · Open MSME</title>
   <meta name="description" content="Prepare product-wise and packaging-wise quantities for the FSSAI annual return, with totals that reconcile to your entries, units never converted, and a late-fee meter that refuses to guess the rate. Runs entirely in your browser.">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="FSSAI annual return (D1/D2) figure preparer · Open MSME">
+  <meta property="og:title" content="FSSAI annual return (Form D1) figure preparer · Open MSME">
   <meta property="og:description" content="Product-wise and packaging-wise quantities for the FSSAI annual return — reconciled to your entries, with nothing filed and nothing guessed.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -32,11 +32,11 @@
     <section class="hero">
       <div class="wrap">
         <div class="eyebrow">Food · India</div>
-        <h1>FSSAI annual return — prepare the D1/D2 figures</h1>
+        <h1>FSSAI annual return — prepare the Form D1 figures</h1>
         <p class="lede">Turn a year of production and sales into product-wise and packaging-wise quantities that add up to the entries behind them, then key them into FoSCoS yourself. Nothing is sent anywhere and nothing is filed by this tool.</p>
         <div class="who">
           <span class="pill">Licensed manufacturers &amp; importers</span>
-          <span class="pill">Milk units (Form D2)</span>
+          <span class="pill">Milk units (Form D1 since 2020-21)</span>
           <span class="pill">Runs in your browser</span>
         </div>
       </div>
@@ -48,7 +48,8 @@
         <ul>
           <li><strong>This tool files nothing and sends nothing.</strong> It prepares figures; you key them into FoSCoS. It never shows a return as filed — you mark that yourself, after you have filed it.</li>
           <li><strong>The figure sheet is this tool's own working layout</strong>, not Form D1 or Form D2. The prescribed layout is published with the form; check this sheet against the current form before you key anything in, and check that nothing the form asks for is missing here.</li>
-          <li><strong>No deadline and no late-fee rate is shipped with this tool.</strong> Those figures change. You enter each one from the current regulation, with its source, and confirm it — until then the late-fee meter shows no amount at all.</li>
+          <li><strong>No deadline and no late-fee rate is filled in for you.</strong> The page names the 31 May due date its sources report, but figures like these change. You enter each one from the current regulation, with its source, and confirm it — until then the late-fee meter shows no amount at all.</li>
+          <li><strong>A missed return now stops the business.</strong> <span id="suspension-text"></span></li>
           <li><strong>An empty register is not a nil return.</strong> If you have recorded nothing, this tool says “no production data recorded”. Filing nil because you have not entered your figures is a false declaration.</li>
         </ul>
       </section>
@@ -57,6 +58,10 @@
       <section class="card" id="step-licences">
         <h2>1 · Licences and periods</h2>
         <p class="fine">Everything below is yours to type. This tool holds no register of licences and looks nothing up.</p>
+        <div class="note" id="who-files">
+          <strong>Who files this return.</strong> <span id="who-files-text"></span>
+          <p class="fine" id="who-files-src"></p>
+        </div>
 
         <div class="row2">
           <div class="field">
@@ -92,9 +97,14 @@
             <label for="lic-form">Return this licence files</label>
             <select id="lic-form" data-lic="form">
               <option value="D1">Form D1 (annual)</option>
-              <option value="D2">Form D2 (half-yearly, milk &amp; milk products)</option>
+              <option value="D2">Form D2 (milk), periods up to 31 March 2020 only</option>
             </select>
           </div>
+        </div>
+        <div class="note bad" id="lic-form-note" hidden>
+          <strong>Form D2 is out of date for any period after 31 March 2020.</strong>
+          <p id="lic-form-text"></p>
+          <div class="btnrow tight"><button class="btn ghost" id="lic-form-d1" type="button">Switch this licence to Form D1</button></div>
         </div>
 
         <div class="field wide">
@@ -120,7 +130,7 @@
             <div class="inp"><input type="date" id="per-end"></div>
           </div>
           <div class="field" id="per-half-field">
-            <label for="per-half">Half (Form D2)</label>
+            <label for="per-half">Half (Form D2, periods up to 31 March 2020)</label>
             <select id="per-half">
               <option value="1">first half</option>
               <option value="2">second half</option>
@@ -300,7 +310,7 @@
 
       <section class="prose">
         <h2>How it works</h2>
-        <p>The <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong>, made under the <strong>Food Safety and Standards Act, 2006</strong>, require a licensed food business to file an annual return — <strong>Form D1</strong> — declaring what it handled, product-wise and packaging-wise. Units handling milk and milk products file <strong>Form D2</strong> half-yearly instead. Returns are filed on <strong>FoSCoS</strong>, the FSSAI portal.</p>
+        <p>The <strong>Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011</strong>, made under the <strong>Food Safety and Standards Act, 2006</strong>, require an annual return — <strong>Form D1</strong> — declaring what was handled, product-wise and packaging-wise. It is due from State and Central licence holders who manufacture or process, repack, relabel, import or manufacture for export; restaurants, canteens, retailers, wholesalers who neither repack nor relabel, and Registration holders do not file it. Units handling milk and milk products file the annual Form D1 too: the half-yearly <strong>Form D2</strong> was discontinued from 2020-21, and this tool offers it only for periods that ended by 31 March 2020. Returns are filed on <strong>FoSCoS</strong>, the FSSAI portal, by 31 May after the year ends. Since <strong>10 March 2026</strong> a return not filed by its due date means the licence is deemed suspended until it is filed with the penalty; the tool says so by each return's due date.</p>
         <p>This tool does the arithmetic and the checking. You record what you handled, line by line; it produces the product-wise and packaging-wise quantities, shows what each figure is made of, and proves the two views add up to the same entries. Then you key the figures into FoSCoS. It is a worksheet, not a filing channel.</p>
 
         <h3>Quantities are added, never converted</h3>

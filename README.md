@@ -1,7 +1,8 @@
-# FSSAI annual return (D1/D2) figure preparer
+# FSSAI annual return (Form D1) figure preparer
 
 Turn a year of production and sales into the **product-wise and packaging-wise quantities**
-an FSSAI-licensed food business has to declare in its annual return, with every total
+a licensed food manufacturer, repacker, relabeller or importer has to declare in its FSSAI
+annual return (Form D1), with every total
 reconciled to the entries behind it, units never converted, and a late-fee meter that refuses
 to show an amount until you have confirmed the rate yourself. Runs entirely in your browser.
 Part of the **Open MSME** family of free tools for micro and small businesses in
@@ -44,7 +45,8 @@ a conflict, not resolved silently either way.
 ## What it does
 
 1. **Holds your licences and their periods.** Several licences, each with the periods you still
-   have to file. Form D1 (annual) or Form D2 (half-yearly, for milk and milk products).
+   have to file. Form D1 (annual) for every period since 2020-21, milk units included. Form D2
+   (half-yearly, milk) is offered only for periods that ended by 31 March 2020.
 2. **Records what was handled**, one line per product, packaging and unit.
 3. **Aggregates product-wise and packaging-wise**, and proves the two views add up to the same
    entries, exactly, per unit. Every figure shows what it is made of.
@@ -79,25 +81,43 @@ as zero. These stay in the totals and are marked on the sheet.
 
 ## Who it's for
 
-Licensed food manufacturers, importers and 100%-export units in India that must file the annual
-return, and milk and dairy units that file half-yearly. One person with a licence number, a
-year's figures and no compliance department.
+Holders of an FSSAI State or Central licence in India who manufacture or process, repack,
+relabel, import or manufacture for export, milk and dairy units included: one person with a
+licence number, a year's figures and no compliance department.
+
+**Not for** restaurants, fast-food outlets, canteens, grocers and other retailers, wholesalers
+and distributors who neither repack nor relabel, or holders of a Registration rather than a
+licence: they file no annual return. A restaurant or cloud kitchen that also makes packaged
+food under its own brand files as a manufacturer.
 
 ## The named rules it implements
 
 | What | Instrument, by its real name | How this tool treats it |
 |---|---|---|
 | The licensing and return regime | **Food Safety and Standards Act, 2006** | Named only. No section number is stated anywhere in this tool. |
-| The annual / half-yearly return | **Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011** | Named only. No rule or regulation number is stated. |
+| The annual return | **Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011** | Named in the tool; the regulation number is given only in this table. |
 | The annual return form | **Form D1** | The tool prepares figures for it. It does **not** reproduce the prescribed form — the sheet is this tool's own working layout. |
-| The half-yearly return for milk and milk products | **Form D2** | Same: figures only, own layout, half-yearly periods. |
+| Who files: State or Central licence holders who manufacture or process, repack, relabel, import or manufacture for export; not restaurants, retailers, non-repacking wholesalers or Registration holders | [FSSAI-hosted report, 28 December 2020](https://fssai.gov.in/upload/media/FSSAI_News_FOSCOS_FNB_29_12_2020.pdf); [guide, 2026](https://www.compliancecalendar.in/learn/fssai-annual-return-for-manufacturers) | Stated on the page (`WHO_FILES`). Not checked against your licence: you decide whether you file. |
+| Milk and milk-product units file the annual Form D1; the half-yearly **Form D2** was discontinued **from FY 2020-21** | [FSSAI-hosted report, 28 December 2020](https://fssai.gov.in/upload/media/FSSAI_News_FOSCOS_FNB_29_12_2020.pdf), of the FSSAI order of 18 December 2020 | Picked by the period's end date (`D2_ENDED`): ended on or before **31 March 2020**, Form D2; from 1 April 2020, Form D1. |
+| A return not filed by its due date: the licence is deemed suspended until it is filed with the penalty | Regulation 2.1.7(2) as replaced on **10 March 2026** — [gazette text](https://taxguru.in/?p=1031206) | Picked by the return's due date (`SUSPENSION`): due on or after 10 March 2026, shown as suspended once late; due earlier, the tool says to check the status on FoSCoS. |
 | Where returns are filed | **FoSCoS**, the FSSAI online portal | Named as the place **you** key the figures. The tool never contacts it. |
-| Filing due dates (D1, and each half of D2) | *unverified parameter* | Ships blank. You enter it with its source and effective date. |
+| Filing due date | 31 May after the financial year, per the sources above | Stated as information only. The parameter ships blank: you enter it with its source and effective date, and any extension. |
+| Form D2 due dates (each half) | *unverified parameter* | Ships blank, and is used only for periods that ended by 31 March 2020. |
 | Late fee per day, when it starts, whether it is capped, the cap | *unverified parameters* | Ship blank. The meter shows **no amount** until each is confirmed, and is stamped DRAFT even then. |
 
 Every parameter lives in one file, `assets/rules.js` (`PARAMS`), each with its own source note
-and effective date. A test in `test/annual.test.cjs` fails the build if a figure, a rate or a
-section number ever appears in that file.
+and effective date. A test in `test/annual.test.cjs` fails the build if a parameter ever ships
+filled in, or a rate or a section number appears in that file.
+
+### Records saved before December 2026
+
+Nothing you saved is changed for you. A licence saved as Form D2 still opens with every period
+and figure. Its periods that ended by 31 March 2020 stay Form D2. Its later periods are treated
+as Form D1 periods, due on your Form D1 due date, and the page says so beside the licence, says
+the rule has been out of date since 1 April 2020, and gives one button to switch the licence to
+Form D1. A half-year period that ends after 31 March 2020 keeps its figures but gets no figure
+sheet: there is no return for half a year any more, so record those figures in a full-year
+period ending 31 March. The tool does not merge them for you.
 
 ## Install and run
 
