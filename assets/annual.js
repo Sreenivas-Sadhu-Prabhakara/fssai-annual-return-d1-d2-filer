@@ -483,7 +483,9 @@
         var filed = !!(per.filed && per.filed.confirmed === true);
         rows.push({
           licenceId: lic.id, licenceNo: lic.licenceNo, name: lic.name, form: form, savedForm: lic.form,
-          formNote: lic.form === "D2" && form === "D1" ? "Saved as Form D2; Form D2 ended with 2019-20, so this period is a Form D1 return." : null,
+          formNote: halfYearAfterD2(per)
+            ? "Half a year, saved for Form D2. Form D2 ended with 2019-20 and half a year has no return of its own: these figures belong in the Form D1 return for the year ending 31 March, due as shown."
+            : lic.form === "D2" && form === "D1" ? "Saved as Form D2; Form D2 ended with 2019-20, so this period is a Form D1 return." : null,
           suspension: due ? suspension(due, asOfISO, filed) : { applies: false },
           periodId: per.id, periodLabel: per.label, half: per.half || null,
           endISO: per.endISO, dueISO: due, dueParamId: pid,

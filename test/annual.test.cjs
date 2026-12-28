@@ -376,6 +376,8 @@ test("the watchdog covers every licence and period, and never marks anything fil
   assert.equal(rows[3].form, "D1");
   assert.equal(rows[3].savedForm, "D2");
   assert.match(rows[3].formNote, /Form D2 ended/);
+  assert.doesNotMatch(rows[3].formNote, /this period is a Form D1 return/, "half a year is not a return of its own");
+  assert.match(rows[3].formNote, /no return of its own/);
   assert.equal(rows[3].dueISO, "2026-05-31");
   assert.equal(rows[3].canEmit, false);
   assert.equal(rows[4].form, "D1");
@@ -385,6 +387,13 @@ test("the watchdog covers every licence and period, and never marks anything fil
   assert.equal(rows[4].canEmit, false, "a half-year after Form D2 ended is not a return of its own");
   assert.equal(A.dueParamIdFor("D2", 2), "d2_due_h2");
   assert.equal(A.dueParamIdFor("D1"), "d1_due");
+  // The same half-year still says so after the licence is switched to Form D1.
+  licences[1].form = "D1";
+  assert.match(A.watchdog(licences, byId, "2026-06-10")[3].formNote, /no return of its own/);
+  // A full-year period on a saved Form D2 licence is a Form D1 return.
+  licences[1].form = "D2";
+  licences[1].periods.push({ id: "y", label: "2025-26", endISO: "2026-03-31", entries: [] });
+  assert.match(A.watchdog(licences, byId, "2026-06-10")[5].formNote, /this period is a Form D1 return/);
 });
 
 test("Form D2 is picked by the period end: 31 March 2020 is the last D2 period, 1 April 2020 starts Form D1", () => {
